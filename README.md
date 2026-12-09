@@ -51,11 +51,11 @@ To build HuskHomes, simply run the following in the root of the repository (buil
 ```
 
 ### Fabric versions
-Fabric versions are managed with [Stonecutter](https://stonecutter.kikugie.dev/). To work on a version other than 26.3:
+Fabric versions are managed with [Stonecutter](https://stonecutter.kikugie.dev/). To work on a version other than 26.4:
 
 ```bash
 ./gradlew :fabric:"Set active project to 1.21.1"
-./gradlew :fabric:"Reset active project" # back to 26.3 before committing
+./gradlew :fabric:"Reset active project" # back to 26.4 before committing
 ```
 
 ## License

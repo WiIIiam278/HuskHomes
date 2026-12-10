@@ -43,7 +43,8 @@ import java.util.stream.Collectors;
 
 public interface DumpProvider {
 
-    @NotNull String BYTEBIN_URL = "https://bytebin.lucko.me";
+    // pastes.dev runs on bytebin, so Toilet can upload to it unchanged
+    @NotNull String BYTEBIN_URL = "https://api.pastes.dev";
     @NotNull String VIEWER_URL = "https://william278.net/dump";
 
     @NotNull

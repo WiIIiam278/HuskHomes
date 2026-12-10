@@ -95,7 +95,7 @@ jobs:
           echo "name=$version" >> "$GITHUB_OUTPUT"
           echo "type=$version_type" >> "$GITHUB_OUTPUT"
       - name: 'Publish to William278.net 🚀'
-        uses: WiIIiam278/bones-publish-action@v1
+        uses: WiIIiam278/bones-publish-action@v2
         if: ${{ !cancelled() && steps.version.outcome == 'success' }}
         with:
           api-key: ${{ secrets.BONES_API_KEY }}

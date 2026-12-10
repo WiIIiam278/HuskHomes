@@ -220,7 +220,7 @@ public class RedisBroker extends PluginMessageBroker {
             if (message.getTargetType() == Message.TargetType.PLAYER) {
                 broker.plugin.getOnlineUsers().stream()
                         .filter(online -> message.getTarget().equals(Message.TARGET_ALL)
-                                          || online.getName().equals(message.getTarget()))
+                                          || online.getName().equalsIgnoreCase(message.getTarget()))
                         .forEach(receiver -> broker.handle(receiver, message));
                 return;
             }

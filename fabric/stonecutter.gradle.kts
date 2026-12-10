@@ -2,8 +2,8 @@ plugins {
     id("dev.kikugie.stonecutter")
 }
 
-// The version fabric/src is written for; commit it in the 26.3 state (see README)
-stonecutter active "26.3"
+// The version fabric/src is written for; commit it in the 26.4 state (see README)
+stonecutter active "26.4"
 
 stonecutter parameters {
     // Sources use current Mojang names; these map renamed classes and methods back for older versions

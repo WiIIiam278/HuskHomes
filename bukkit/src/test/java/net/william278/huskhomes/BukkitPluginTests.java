@@ -87,6 +87,19 @@ public class BukkitPluginTests {
         }
 
         @Test
+        @DisplayName("Test Outdated Player Instance Is Replaced")
+        public void testOutdatedPlayerInstance() {
+            final PlayerMock player = server.addPlayer();
+            final PlayerMock outdated = new PlayerMock(server, player.getName(), player.getUniqueId());
+            plugin.getOnlineUserMap().put(player.getUniqueId(), BukkitUser.adapt(outdated, plugin));
+
+            final BukkitUser user = plugin.getOnlineUser(player);
+            Assertions.assertSame(player, user.getPlayer());
+            Assertions.assertSame(user, plugin.getOnlineUserMap().get(player.getUniqueId()));
+            Assertions.assertSame(user, plugin.getOnlineUser(outdated));
+        }
+
+        @Test
         @DisplayName("Config Reload & Read Test")
         public void testConfigReload() {
             plugin.reloadConfig();

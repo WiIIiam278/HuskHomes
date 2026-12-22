@@ -67,6 +67,8 @@ public class PaperEventListener extends BukkitEventListener implements Listener 
     public void onPlayerRespawn(PlayerRespawnEvent event) {
         getPlugin().getOnlineUserMap().remove(event.getPlayer().getUniqueId());
         if (event.getRespawnReason() != PlayerRespawnEvent.RespawnReason.DEATH) {
+            // The player is still online (e.g. leaving the End), so cache them again
+            getPlugin().getOnlineUser(event.getPlayer());
             return;
         }
         super.handlePlayerRespawn(getPlugin().getOnlineUser(event.getPlayer()));

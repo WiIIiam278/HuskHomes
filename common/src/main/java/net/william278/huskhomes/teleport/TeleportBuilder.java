@@ -75,7 +75,7 @@ public class TeleportBuilder {
         try {
             return (timed ? toTimedTeleport() : toTeleport()).complete(args);
         } catch (TeleportationException e) {
-            e.displayMessage(executor);
+            e.displayMessage(executor, args);
         }
         return false;
     }

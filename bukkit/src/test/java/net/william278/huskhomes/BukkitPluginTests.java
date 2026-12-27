@@ -21,10 +21,12 @@ package net.william278.huskhomes;
 
 import be.seeseemelk.mockbukkit.MockBukkit;
 import be.seeseemelk.mockbukkit.ServerMock;
+import be.seeseemelk.mockbukkit.command.ConsoleCommandSenderMock;
 import be.seeseemelk.mockbukkit.entity.PlayerMock;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.william278.huskhomes.command.Command;
+import net.william278.huskhomes.command.TpCommand;
 import net.william278.huskhomes.position.*;
 import net.william278.huskhomes.user.BukkitUser;
 import net.william278.huskhomes.user.ConsoleUser;
@@ -205,6 +207,25 @@ public class BukkitPluginTests {
             final ConsoleUser console = plugin.getConsole();
             return commands.stream()
                     .flatMap(command -> Stream.of(Arguments.of(command, console, command.getName())));
+        }
+
+        @Test
+        @DisplayName("Test Console Teleport Of Unknown Player Names The Player")
+        public void testConsoleTeleportUnknownPlayer() {
+            final ConsoleCommandSenderMock console = (ConsoleCommandSenderMock) server.getConsoleSender();
+            while (console.nextComponentMessage() != null) {
+                // Discard messages sent by earlier tests
+            }
+
+            final TpCommand command = plugin.getCommand(TpCommand.class).orElseThrow();
+            command.execute(plugin.getConsole(), new String[]{"NotOnline", "AlsoNotOnline"});
+
+            final StringBuilder sent = new StringBuilder();
+            Component message;
+            while ((message = console.nextComponentMessage()) != null) {
+                sent.append(PlainTextComponentSerializer.plainText().serialize(message)).append('\n');
+            }
+            Assertions.assertTrue(sent.toString().contains("Could not find the player NotOnline."), sent.toString());
         }
 
     }

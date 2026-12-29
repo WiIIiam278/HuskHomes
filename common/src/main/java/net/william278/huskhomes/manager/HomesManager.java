@@ -37,6 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.stream.Collectors;
 
 public class HomesManager {
 
@@ -81,11 +82,10 @@ public class HomesManager {
      */
     @NotNull
     public Map<String, List<String>> getPublicHomes() {
-        return publicHomes.stream().collect(
-                HashMap::new,
-                (m, e) -> m.put(e.getOwner().getName(), List.of(e.getName())),
-                HashMap::putAll
-        );
+        return publicHomes.stream().collect(Collectors.groupingBy(
+                home -> home.getOwner().getName(),
+                Collectors.mapping(Home::getName, Collectors.toUnmodifiableList())
+        ));
     }
 
     /**

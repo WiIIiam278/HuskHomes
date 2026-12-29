@@ -53,6 +53,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
@@ -126,7 +127,7 @@ public class BukkitPluginTests {
         @ParameterizedTest(name = "Cross-server: {0}, Global respawning: {1}")
         @CsvSource({"true, true", "true, false", "false, true", "false, false"})
         public void testGetUserRespawnPosition(boolean crossServer, boolean globalRespawning) throws Exception {
-            final OnlineUser user = plugin.getOnlineUser(server.addPlayer());
+            final User user = User.of(UUID.randomUUID(), "TestUser");
             final Position position = Position.at(63.25, 127.5, -32, World.from("TestWorld"), "TestServer");
             plugin.getDatabase().ensureUser(user);
             plugin.getDatabase().setRespawnPosition(user, position);

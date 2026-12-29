@@ -225,7 +225,7 @@ public class BaseHuskHomesAPI {
      */
     public CompletableFuture<Optional<Position>> getUserRespawnPosition(@NotNull User user) {
         final Settings.CrossServerSettings settings = plugin.getSettings().getCrossServer();
-        if (!settings.isEnabled() || settings.isGlobalRespawning()) {
+        if (!settings.isEnabled() || !settings.isGlobalRespawning()) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
         return plugin.supplyAsync(() -> plugin.getDatabase().getRespawnPosition(user));

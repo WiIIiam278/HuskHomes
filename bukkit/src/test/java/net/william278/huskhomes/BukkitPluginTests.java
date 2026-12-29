@@ -23,10 +23,14 @@ import be.seeseemelk.mockbukkit.MockBukkit;
 import be.seeseemelk.mockbukkit.ServerMock;
 import be.seeseemelk.mockbukkit.command.ConsoleCommandSenderMock;
 import be.seeseemelk.mockbukkit.entity.PlayerMock;
+import de.exlll.configlib.YamlConfigurations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.william278.huskhomes.api.HuskHomesAPI;
 import net.william278.huskhomes.command.Command;
 import net.william278.huskhomes.command.TpCommand;
+import net.william278.huskhomes.config.ConfigProvider;
+import net.william278.huskhomes.config.Settings;
 import net.william278.huskhomes.position.*;
 import net.william278.huskhomes.user.BukkitUser;
 import net.william278.huskhomes.user.ConsoleUser;
@@ -38,14 +42,18 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 /**
@@ -106,6 +114,40 @@ public class BukkitPluginTests {
         public void testConfigReload() {
             plugin.reloadConfig();
             Assertions.assertNotNull(plugin.getConfig());
+        }
+
+    }
+
+    @Nested
+    @DisplayName("API Tests")
+    public class ApiTests {
+
+        @DisplayName("Test Getting User Respawn Position")
+        @ParameterizedTest(name = "Cross-server: {0}, Global respawning: {1}")
+        @CsvSource({"true, true", "true, false", "false, true", "false, false"})
+        public void testGetUserRespawnPosition(boolean crossServer, boolean globalRespawning) throws Exception {
+            final OnlineUser user = plugin.getOnlineUser(server.addPlayer());
+            final Position position = Position.at(63.25, 127.5, -32, World.from("TestWorld"), "TestServer");
+            plugin.getDatabase().ensureUser(user);
+            plugin.getDatabase().setRespawnPosition(user, position);
+
+            final Settings settings = plugin.getSettings();
+            try {
+                plugin.setSettings(YamlConfigurations.read(
+                        new ByteArrayInputStream("cross_server: {enabled: %s, global_respawning: %s}"
+                                .formatted(crossServer, globalRespawning).getBytes(StandardCharsets.UTF_8)),
+                        Settings.class, ConfigProvider.YAML_CONFIGURATION_PROPERTIES.build()
+                ));
+                final Optional<Position> result = HuskHomesAPI.getInstance()
+                        .getUserRespawnPosition(user).get(10, TimeUnit.SECONDS);
+                Assertions.assertEquals(crossServer && globalRespawning, result.isPresent());
+                result.ifPresent(found -> {
+                    Assertions.assertEquals(position.getX(), found.getX());
+                    Assertions.assertEquals(position.getServer(), found.getServer());
+                });
+            } finally {
+                plugin.setSettings(settings);
+            }
         }
 
     }

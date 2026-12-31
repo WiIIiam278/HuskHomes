@@ -179,17 +179,19 @@ public class EditHomeCommand extends SavedPositionCommand<Home> {
             return;
         }
 
-        // Check against the economy hook
-        if (executor instanceof OnlineUser user
+        final boolean isPublic = parseStringArg(args, 1)
+                .map("public"::equalsIgnoreCase)
+                .orElse(!home.isPublic());
+
+        // Check against the economy hook, only when making a private home public
+        if (isPublic && !home.isPublic() && executor instanceof OnlineUser user
                 && !plugin.validateTransaction(user, TransactionResolver.Action.MAKE_HOME_PUBLIC)) {
             return;
         }
 
         // Set the home privacy
         final Home original = home.copy();
-        home.setPublic(parseStringArg(args, 1)
-                .map("public"::equalsIgnoreCase)
-                .orElse(!home.isPublic()));
+        home.setPublic(isPublic);
 
         // Fire the event
         plugin.fireEvent(plugin.getHomeEditEvent(home, original, executor), (event) -> {
@@ -208,7 +210,7 @@ public class EditHomeCommand extends SavedPositionCommand<Home> {
             }
 
             // Perform transaction
-            if (executor instanceof OnlineUser user) {
+            if (home.isPublic() && !original.isPublic() && executor instanceof OnlineUser user) {
                 plugin.performTransaction(user, TransactionResolver.Action.MAKE_HOME_PUBLIC);
             }
 

@@ -62,10 +62,12 @@ public class PaperEventListener extends BukkitEventListener implements Listener 
         );
     }
 
-    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST)
     @Override
     public void onPlayerRespawn(PlayerRespawnEvent event) {
+        pendingRespawnTeleport.remove(event.getPlayer().getUniqueId());
         getPlugin().getOnlineUserMap().remove(event.getPlayer().getUniqueId());
+        this.handleLocalServerRespawn(event);
         if (event.getRespawnReason() != PlayerRespawnEvent.RespawnReason.DEATH) {
             // The player is still online (e.g. leaving the End), so cache them again
             getPlugin().getOnlineUser(event.getPlayer());
